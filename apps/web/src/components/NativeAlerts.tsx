@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import posthog, { isPostHogConfigured } from '../lib/posthog';
 import { useAppState } from '../state/AppStateContext';
 import {
   disableNativePush,
@@ -42,6 +43,12 @@ export function NativeAlerts({ prefs }: { prefs: NativePrefs }) {
         prefs,
       );
       if (result === 'ok') {
+        if (isPostHogConfigured) {
+          posthog.capture('native_push_subscription_enabled', {
+            alert_now: prefs.now,
+            minimum_chance: prefs.minChance,
+          });
+        }
         setDevice(getRegisteredDevice());
         setMessage(t('notify.success', { place: selectedLocation.name }));
       } else {
@@ -59,6 +66,9 @@ export function NativeAlerts({ prefs }: { prefs: NativePrefs }) {
     setMessage(null);
     try {
       await disableNativePush();
+      if (isPostHogConfigured) {
+        posthog.capture('native_push_subscription_disabled');
+      }
       setDevice(null);
     } finally {
       setWorking(false);
