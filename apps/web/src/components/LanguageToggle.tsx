@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import posthog, { isPostHogConfigured } from '../lib/posthog';
 
 const languages = [
   { code: 'nb', label: 'NO' },
@@ -17,6 +18,9 @@ export function LanguageToggle() {
           className="language-toggle__button"
           key={language.code}
           onClick={() => {
+            if (!activeLanguage.startsWith(language.code) && isPostHogConfigured) {
+              posthog.capture('language_changed', { language: language.code });
+            }
             void i18n.changeLanguage(language.code);
           }}
           type="button"

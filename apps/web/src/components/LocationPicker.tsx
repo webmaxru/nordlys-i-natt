@@ -7,6 +7,7 @@ import { isIos } from '../api/push';
 import { useGeolocation } from '../hooks/useGeolocation';
 import { usePlaceSearch } from '../hooks/usePlaceSearch';
 import { formatCoordinateName } from '../lib/format';
+import posthog, { isPostHogConfigured } from '../lib/posthog';
 import { useAppState } from '../state/AppStateContext';
 
 function locationLabel(location: NamedLocation): string {
@@ -48,6 +49,9 @@ export function LocationPicker() {
             lon: geolocation.coords!.lon,
           },
         );
+        if (isPostHogConfigured) {
+          posthog.capture('location_selected', { source: 'current_position' });
+        }
         setGeoMessage(null);
         setIsExpanded(false);
       })
@@ -66,6 +70,9 @@ export function LocationPicker() {
           lat: geolocation.coords!.lat,
           lon: geolocation.coords!.lon,
         });
+        if (isPostHogConfigured) {
+          posthog.capture('location_selected', { source: 'current_position' });
+        }
         setGeoMessage(null);
         setIsExpanded(false);
       });
@@ -75,7 +82,10 @@ export function LocationPicker() {
     };
   }, [geolocation.coords, setSelectedLocation, t]);
 
-  const chooseLocation = (location: NamedLocation) => {
+  const chooseLocation = (location: NamedLocation, source: 'search' | 'preset') => {
+    if (isPostHogConfigured) {
+      posthog.capture('location_selected', { source });
+    }
     setSelectedLocation(location);
     setQuery('');
     setIsExpanded(false);
@@ -147,7 +157,12 @@ export function LocationPicker() {
           <button
             className="primary-button location-picker__geo"
             disabled={geolocation.status === 'prompting'}
-            onClick={geolocation.request}
+            onClick={() => {
+              if (isPostHogConfigured) {
+                posthog.capture('geolocation_requested');
+              }
+              geolocation.request();
+            }}
             type="button"
           >
             {geolocation.status === 'prompting'
@@ -187,7 +202,7 @@ export function LocationPicker() {
                   <button
                     className="search-results__item"
                     key={`${location.name}-${location.lat}-${location.lon}`}
-                    onClick={() => chooseLocation(location)}
+                    onClick={() => chooseLocation(location, 'search')}
                     type="button"
                   >
                     <span>{location.name}</span>
@@ -206,7 +221,7 @@ export function LocationPicker() {
                   <button
                     className="chip"
                     key={location.name}
-                    onClick={() => chooseLocation(location)}
+                    onClick={() => chooseLocation(location, 'preset')}
                     type="button"
                   >
                     {location.name}

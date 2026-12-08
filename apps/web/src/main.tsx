@@ -7,6 +7,7 @@ import './i18n';
 import './styles.css';
 import App from './App';
 import { isNativeApp } from './lib/platform';
+import './lib/posthog';
 
 const queryClient = new QueryClient({
   defaultOptions: {

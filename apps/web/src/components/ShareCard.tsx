@@ -2,6 +2,7 @@ import { useRef, useState, type CSSProperties } from 'react';
 import { toPng } from 'html-to-image';
 import { useTranslation } from 'react-i18next';
 import { formatLocalHour, verdictColor } from '../lib/format';
+import posthog, { isPostHogConfigured } from '../lib/posthog';
 import { useAppState } from '../state/AppStateContext';
 import './ShareCard.css';
 
@@ -108,6 +109,9 @@ export function ShareCard() {
           title: t('share.title'),
           text: caption,
         });
+        if (isPostHogConfigured) {
+          posthog.capture('forecast_shared', { share_method: 'file' });
+        }
         setStatus('idle');
         return;
       }
@@ -118,17 +122,26 @@ export function ShareCard() {
           text: caption,
           url: shareUrl,
         });
+        if (isPostHogConfigured) {
+          posthog.capture('forecast_shared', { share_method: 'native' });
+        }
         setStatus('idle');
         return;
       }
 
       if (downloadPng(dataUrl, fileName)) {
+        if (isPostHogConfigured) {
+          posthog.capture('forecast_downloaded');
+        }
         setStatus('downloaded');
         return;
       }
 
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(`${caption}${shareUrl ? ` ${shareUrl}` : ''}`);
+        if (isPostHogConfigured) {
+          posthog.capture('forecast_copied');
+        }
         setStatus('copied');
         return;
       }

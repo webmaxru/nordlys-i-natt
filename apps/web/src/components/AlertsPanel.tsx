@@ -9,6 +9,7 @@ import {
   type NightSummary,
 } from '../api/alerts';
 import { isNativeApp } from '../lib/platform';
+import posthog, { isPostHogConfigured } from '../lib/posthog';
 import { suppressAds } from '../native/ads';
 import { useAppState } from '../state/AppStateContext';
 import { NotifyButton } from './NotifyButton';
@@ -229,20 +230,25 @@ function EmailSignup({
     e.preventDefault();
     if (!selectedLocation) return;
     setBusy(true);
-    setResult(
-      await subscribeEmail({
-        email,
-        location: {
-          lat: selectedLocation.lat,
-          lon: selectedLocation.lon,
-          name: selectedLocation.name,
-        },
-        lang: i18n.language,
-        prefs,
-        website,
-        elapsedMs: Date.now() - shownAt.current,
-      }),
-    );
+    const nextResult = await subscribeEmail({
+      email,
+      location: {
+        lat: selectedLocation.lat,
+        lon: selectedLocation.lon,
+        name: selectedLocation.name,
+      },
+      lang: i18n.language,
+      prefs,
+      website,
+      elapsedMs: Date.now() - shownAt.current,
+    });
+    if (nextResult === 'check_inbox' && isPostHogConfigured) {
+      posthog.capture('email_alert_subscription_submitted', {
+        alert_now: prefs.now,
+        minimum_chance: prefs.minChance,
+      });
+    }
+    setResult(nextResult);
     setBusy(false);
   }
 
@@ -310,12 +316,26 @@ function AppStores() {
       {APP_STORE_URL || PLAY_STORE_URL ? (
         <div className="app-channel__stores">
           {APP_STORE_URL ? (
-            <a className="secondary-button" href={APP_STORE_URL} rel="noopener">
+            <a
+              className="secondary-button"
+              href={APP_STORE_URL}
+              rel="noopener"
+              onClick={() => {
+                if (isPostHogConfigured) posthog.capture('app_store_link_followed');
+              }}
+            >
               {t('appChannel.appStore')}
             </a>
           ) : null}
           {PLAY_STORE_URL ? (
-            <a className="secondary-button" href={PLAY_STORE_URL} rel="noopener">
+            <a
+              className="secondary-button"
+              href={PLAY_STORE_URL}
+              rel="noopener"
+              onClick={() => {
+                if (isPostHogConfigured) posthog.capture('play_store_link_followed');
+              }}
+            >
               {t('appChannel.playStore')}
             </a>
           ) : null}

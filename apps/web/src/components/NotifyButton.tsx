@@ -9,6 +9,7 @@ import {
   subscribeToPush,
   unsubscribeFromPush,
 } from '../api/push';
+import posthog, { isPostHogConfigured } from '../lib/posthog';
 import { useAppState } from '../state/AppStateContext';
 import './NotifyButton.css';
 
@@ -86,6 +87,12 @@ export function NotifyButton({ prefs }: { prefs?: AlertPrefs } = {}) {
 
       if (result === 'granted') {
         await subscribeToPush(selectedLocation, i18n.resolvedLanguage ?? i18n.language, prefs);
+        if (isPostHogConfigured) {
+          posthog.capture('browser_push_subscription_enabled', {
+            alert_now: prefs?.now ?? false,
+            minimum_chance: prefs?.minChance ?? 'good',
+          });
+        }
         setEnabled(true);
         setStep('idle');
         setFeedback(t('notify.success', { place: selectedLocation.name }));
@@ -111,6 +118,9 @@ export function NotifyButton({ prefs }: { prefs?: AlertPrefs } = {}) {
     setFeedback(null);
     try {
       await unsubscribeFromPush();
+      if (isPostHogConfigured) {
+        posthog.capture('browser_push_subscription_disabled');
+      }
       setEnabled(false);
       setStep('idle');
     } catch {
