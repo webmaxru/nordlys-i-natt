@@ -18,6 +18,9 @@ if (!posthogKey) {
 } else {
   posthog.init(posthogKey, {
     api_host: posthogHost,
+    // No cookies or device storage, so no consent banner is needed (see docs/analytics.md).
+    // Requires cookieless tracking to be enabled in the PostHog project settings.
+    cookieless_mode: 'always',
     capture_exceptions: {
       capture_unhandled_errors: true,
       capture_unhandled_rejections: true,

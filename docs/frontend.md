@@ -95,6 +95,7 @@ merged into the generated SW via `workbox.importScripts`. Icons + `og-image.png`
 
 ## Analytics
 
-The frontend has **no analytics SDK and no cookie/consent banner**. All usage analytics are
-collected **server-side** (cookieless) by the Fastify backend — see **[analytics.md](./analytics.md)**.
+The frontend has **no cookie/consent banner**. Usage analytics are collected **server-side**
+(cookieless) by the Fastify backend, plus PostHog in the browser in **cookieless mode**
+(`src/lib/posthog.ts`, no device storage) — see **[analytics.md](./analytics.md)**.
 Adding any client-side analytics/storage would re-introduce the EU consent-banner requirement.

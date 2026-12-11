@@ -1,22 +1,28 @@
 # Analytics & telemetry
 
 How "Nordlys i natt?" measures usage. The app is **fully cookieless** and **has no consent
-banner**: all usage analytics are collected **server-side**, where nothing is stored on or read
-from the user's device, so the ePrivacy "cookie rule" (Art. 5(3)) is not triggered.
+banner**: usage analytics are collected **server-side** and by PostHog in **cookieless mode**, so
+nothing is stored on or read from the user's device for analytics, and the ePrivacy "cookie rule"
+(Art. 5(3)) is not triggered.
 
 > **App Insights resource:** `nordlys-appi-eeyobitljk4fq` (resource group `rg-nordlys`,
 > workspace-based Application Insights). All events land in the **`customEvents`** table.
 
 ## TL;DR
 
-- **One pipeline, server-side only.** The Fastify backend sends a small set of custom events to
-  Application Insights. There is **no client-side analytics SDK** and **no cookie/consent banner**.
+- **Server-side pipeline.** The Fastify backend sends a small set of custom events to
+  Application Insights. There is **no cookie/consent banner**.
 - **Only the `customEvents` table is populated.** Page views, requests, dependencies, exceptions
   and traces are all **deliberately disabled** (no `pageViews`/`requests` tables).
 - **Cookieless & consent-free:** counting happens on the server; App Insights doesn't store the
   full client IP by default; locations are coarsened to a ~111 km `latBand`.
 - Connection string: server runtime `APPLICATIONINSIGHTS_CONNECTION_STRING` (Bicep secret, see
   [deployment.md](./deployment.md)). Locally it's a no-op when unset.
+- **PostHog (browser, cookieless):** `apps/web/src/lib/posthog.ts` sends product events, errors
+  and logs with `cookieless_mode: 'always'` — no cookies, no localStorage/sessionStorage; visitors
+  are counted with a daily-salted hash on PostHog's servers. Needs cookieless tracking enabled in
+  the PostHog project settings (otherwise events are dropped) and the `VITE_POSTHOG_KEY` build
+  variable (see `.github/workflows/deploy.yml`).
 
 ## Event catalogue (`apps/api/src/telemetry.ts`, all server-side)
 
@@ -77,9 +83,12 @@ service the user explicitly requested"):
 | `nordlys.push.id` | localStorage | Functional — only after explicit notify opt-in → **exempt** |
 | PWA caches | Cache API | Strictly necessary for the installed PWA → **exempt** |
 
+PostHog runs in cookieless mode and stores nothing on the device, so it adds no row here. Keep
+`cookieless_mode: 'always'` in `apps/web/src/lib/posthog.ts`.
+
 There is **no non-essential client-side storage** (the client-side App Insights — whose
 sessionStorage buffer used to require consent — was removed). With usage counted **server-side**
-only, no consent prompt is required in the EU/EEA — including Norway, whose `ekomloven § 3-15`
+or cookieless, no consent prompt is required in the EU/EEA — including Norway, whose `ekomloven § 3-15`
 requires opt-in consent for non-essential client storage since 1 Jan 2025. The `/personvern`
 privacy page still discloses what's stored (transparency + legitimate interest for the aggregate
 visit counts).

@@ -6,6 +6,11 @@ RUN corepack enable
 
 COPY . .
 
+# Public PostHog project key + host, baked into the web bundle by Vite at build time.
+# Empty values build the app without analytics.
+ARG VITE_POSTHOG_KEY
+ARG VITE_POSTHOG_HOST
+
 RUN pnpm install --frozen-lockfile \
   && pnpm --filter @nordlys/shared build \
   && pnpm --filter @nordlys/web build
