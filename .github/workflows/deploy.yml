@@ -9,6 +9,7 @@
 # - VAPID_SUBJECT: Secure value for the Bicep vapidSubject parameter.
 # Required GitHub variables:
 # - AZURE_RESOURCE_GROUP: Target resource group for the resource-group scoped Bicep deployment.
+# - VITE_POSTHOG_KEY: Public PostHog project token (phc_...) baked into the web bundle.
 # Optional GitHub variables:
 # - LOCATION: Azure region; defaults to norwayeast.
 # - NAME_PREFIX: Bicep namePrefix; defaults to nordlys.
@@ -24,8 +25,7 @@
 # - APNS_KEY_ID, APNS_TEAM_ID, APNS_BUNDLE_ID: iOS push (with the APNS_KEY_P8 secret); the team +
 #   bundle ID also serve /.well-known/apple-app-site-association (universal links).
 # - ANDROID_CERT_SHA256 (+ APP_ID): serves /.well-known/assetlinks.json (Android App Links).
-# - VITE_POSTHOG_KEY: PostHog project key (phc_...) baked into the web bundle. Unset = no analytics.
-# - VITE_POSTHOG_HOST: PostHog ingestion host; defaults to https://eu.i.posthog.com.
+# - VITE_POSTHOG_HOST: PostHog reverse proxy; defaults to https://yes.salnikov.no.
 # Optional GitHub secrets (native push in the mobile apps; see docs/MOBILE-RELEASE.md):
 # - FCM_SERVICE_ACCOUNT_JSON: Firebase service account JSON (Android push via FCM HTTP v1).
 # - APNS_KEY_P8: APNs auth key, the .p8 file contents (iOS push).
@@ -69,6 +69,15 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Validate PostHog configuration
+        env:
+          VITE_POSTHOG_KEY: ${{ vars.VITE_POSTHOG_KEY }}
+        run: |
+          if [[ ! "$VITE_POSTHOG_KEY" =~ ^phc_[A-Za-z0-9]+$ ]]; then
+            echo "::error::Set the repository variable VITE_POSTHOG_KEY to the public PostHog project token before deploying."
+            exit 1
+          fi
+
       - name: Log in to GHCR
         uses: docker/login-action@v3
         with:
@@ -77,13 +86,14 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and push image to GHCR
+        id: image
         uses: docker/build-push-action@v6
         with:
           context: .
           push: true
           build-args: |
             VITE_POSTHOG_KEY=${{ vars.VITE_POSTHOG_KEY }}
-            VITE_POSTHOG_HOST=${{ vars.VITE_POSTHOG_HOST || 'https://eu.i.posthog.com' }}
+            VITE_POSTHOG_HOST=${{ vars.VITE_POSTHOG_HOST || 'https://yes.salnikov.no' }}
           tags: |
             ${{ env.IMAGE_NAME }}:${{ github.sha }}
             ${{ env.IMAGE_NAME }}:latest
@@ -187,7 +197,7 @@ jobs:
             --parameters @infra/main.parameters.json \
               location="$LOCATION" \
               namePrefix="$NAME_PREFIX" \
-              containerImage="${IMAGE_NAME}:${GITHUB_SHA}" \
+              containerImage="${IMAGE_NAME}@${{ steps.image.outputs.digest }}" \
               registryServer="ghcr.io" \
               registryUsername="${{ github.repository_owner }}" \
               registryPassword="${{ secrets.GHCR_PULL_TOKEN }}" \
