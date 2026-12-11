@@ -24,6 +24,8 @@
 # - APNS_KEY_ID, APNS_TEAM_ID, APNS_BUNDLE_ID: iOS push (with the APNS_KEY_P8 secret); the team +
 #   bundle ID also serve /.well-known/apple-app-site-association (universal links).
 # - ANDROID_CERT_SHA256 (+ APP_ID): serves /.well-known/assetlinks.json (Android App Links).
+# - VITE_POSTHOG_KEY: PostHog project key (phc_...) baked into the web bundle. Unset = no analytics.
+# - VITE_POSTHOG_HOST: PostHog ingestion host; defaults to https://eu.i.posthog.com.
 # Optional GitHub secrets (native push in the mobile apps; see docs/MOBILE-RELEASE.md):
 # - FCM_SERVICE_ACCOUNT_JSON: Firebase service account JSON (Android push via FCM HTTP v1).
 # - APNS_KEY_P8: APNs auth key, the .p8 file contents (iOS push).
@@ -79,6 +81,9 @@ jobs:
         with:
           context: .
           push: true
+          build-args: |
+            VITE_POSTHOG_KEY=${{ vars.VITE_POSTHOG_KEY }}
+            VITE_POSTHOG_HOST=${{ vars.VITE_POSTHOG_HOST || 'https://eu.i.posthog.com' }}
           tags: |
             ${{ env.IMAGE_NAME }}:${{ github.sha }}
             ${{ env.IMAGE_NAME }}:latest
