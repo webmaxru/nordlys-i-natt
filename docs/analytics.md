@@ -24,6 +24,25 @@ nothing is stored on or read from the user's device for analytics, and the ePriv
   the PostHog project settings (otherwise events are dropped) and the `VITE_POSTHOG_KEY` build
   variable (see `.github/workflows/deploy.yml`).
 
+### PostHog deployment configuration
+
+Set **repository Actions variables** `VITE_POSTHOG_KEY` (the public `phc_...` project token,
+not a personal API key) and `VITE_POSTHOG_HOST` (`https://yes.salnikov.no`, the reverse proxy
+for EU PostHog ingestion and SDK assets; also the deployment default).
+The Deploy workflow rejects missing or placeholder tokens before building the image.
+Environment-scoped variables are not used by this workflow.
+
+Vite embeds these values at build time: changing Container App runtime variables does not
+enable analytics. After changing a repository variable, run **Deploy** on `main` to rebuild.
+The deployment uses the built image's immutable digest so a configuration-only rebuild of
+the same commit creates a new Container App revision instead of reusing the old image tag.
+Confirm the live JavaScript bundle contains the public token and that browser events arrive in
+PostHog; a successful deployment alone does not establish analytics delivery.
+
+The SDK's `api_host` uses this proxy for configuration, flags and event requests. Keep
+`cookieless_mode: 'always'` when changing the host. A proxy does not guarantee delivery when
+a visitor's browser or content blocker blocks analytics.
+
 ## Event catalogue (`apps/api/src/telemetry.ts`, all server-side)
 
 | Event | Properties (`customDimensions`) | Fires when | Sampled? |
