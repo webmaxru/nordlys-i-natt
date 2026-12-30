@@ -25,8 +25,9 @@ const env = {
   VITE_ADMOB_BANNER_ANDROID: process.env.ADMOB_BANNER_ANDROID || '',
   VITE_ADMOB_BANNER_IOS: process.env.ADMOB_BANNER_IOS || '',
   VITE_ADMOB_TESTING: process.env.ADMOB_TESTING === 'true' ? 'true' : '',
-  // AdSense is for the website only.
+  // AdSense and Cloudflare Web Analytics are for the website only.
   ADSENSE_CLIENT: '',
+  CF_BEACON_TOKEN: '',
 };
 
 console.log(

@@ -7,6 +7,14 @@ import { test, expect, type Page } from '@playwright/test';
 
 const MOBILE = { width: 390, height: 844 };
 
+// Hermetic: never report test page views to Cloudflare Web Analytics. An empty script (not an
+// abort) keeps the console free of load errors, which the hub test asserts on.
+test.beforeEach(async ({ page }) => {
+  await page.route('https://static.cloudflareinsights.com/**', (route) =>
+    route.fulfill({ contentType: 'text/javascript', body: '' }),
+  );
+});
+
 function collectErrors(page: Page) {
   const errors: string[] = [];
   page.on('console', (msg) => {
@@ -98,9 +106,13 @@ test('the app home page links to the guides without JavaScript', async ({ browse
   await context.close();
 });
 
-test('every page carries the agentprose snippet exactly once in <head>', async ({ request }) => {
-  const snippet =
-    '<script src="https://agentprose.cloud/v/0/agentprose.min.js" data-key="pk_WEUJLvFOv75ICLN_" defer></script>';
+test('every page carries the agentprose and Cloudflare Web Analytics snippets exactly once in <head>', async ({
+  request,
+}) => {
+  const snippets = [
+    '<script src="https://agentprose.cloud/v/0/agentprose.min.js" data-key="pk_WEUJLvFOv75ICLN_" defer></script>',
+    `<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "edac0b0609444360b0ef1180980d92f9"}'></script>`,
+  ];
   for (const path of [
     '/',
     '/artikler/',
@@ -111,7 +123,9 @@ test('every page carries the agentprose snippet exactly once in <head>', async (
   ]) {
     const html = await (await request.get(path)).text();
     const head = html.slice(0, html.indexOf('</head>'));
-    expect(head.split(snippet).length - 1, path).toBe(1);
+    for (const snippet of snippets) {
+      expect(head.split(snippet).length - 1, `${path}: ${snippet.slice(0, 60)}`).toBe(1);
+    }
   }
 });
 

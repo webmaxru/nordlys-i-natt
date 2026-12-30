@@ -23,6 +23,14 @@ nothing is stored on or read from the user's device for analytics, and the ePriv
   are counted with a daily-salted hash on PostHog's servers. Needs cookieless tracking enabled in
   the PostHog project settings (otherwise events are dropped) and the `VITE_POSTHOG_KEY` build
   variable (see `.github/workflows/deploy.yml`).
+- **Cloudflare Web Analytics (browser, cookieless):** Cloudflare's beacon
+  (`static.cloudflareinsights.com/beacon.min.js`, token `CF_BEACON_TOKEN` in
+  `apps/web/scripts/content/site.mjs`) is in the `<head>` of every website page: the app shell and
+  all generated content pages. It reports page views, referrers, countries, browsers and page-load /
+  Core Web Vitals to the Cloudflare dashboard (**Analytics & Logs → Web Analytics**). Cloudflare
+  says it uses no cookies or localStorage and doesn't fingerprint visitors. It's needed as a JS
+  snippet because the `nordlys` DNS record is grey-cloud, so Cloudflare can't inject it. It's not
+  in the iOS/Android build.
 
 ### PostHog deployment configuration
 
@@ -103,7 +111,8 @@ service the user explicitly requested"):
 | PWA caches | Cache API | Strictly necessary for the installed PWA → **exempt** |
 
 PostHog runs in cookieless mode and stores nothing on the device, so it adds no row here. Keep
-`cookieless_mode: 'always'` in `apps/web/src/lib/posthog.ts`.
+`cookieless_mode: 'always'` in `apps/web/src/lib/posthog.ts`. Cloudflare Web Analytics also stores
+nothing on the device (no cookies, no localStorage), so it adds no row either.
 
 There is **no non-essential client-side storage** (the client-side App Insights — whose
 sessionStorage buffer used to require consent — was removed). With usage counted **server-side**

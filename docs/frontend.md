@@ -98,5 +98,7 @@ merged into the generated SW via `workbox.importScripts`. Icons + `og-image.png`
 
 The frontend has **no cookie/consent banner**. Usage analytics are collected **server-side**
 (cookieless) by the Fastify backend, plus PostHog in the browser in **cookieless mode**
-(`src/lib/posthog.ts`, no device storage) — see **[analytics.md](./analytics.md)**.
+(`src/lib/posthog.ts`, no device storage) and the cookieless **Cloudflare Web Analytics** beacon
+(website only, injected by `headTags()` in `scripts/content/build.mjs`). See
+**[analytics.md](./analytics.md)**.
 Adding any client-side analytics/storage would re-introduce the EU consent-banner requirement.

@@ -27,6 +27,15 @@ export const CONTACT_EMAIL = process.env.CONTACT_EMAIL ?? 'salnikov@gmail.com';
  */
 export const ADSENSE_CLIENT = process.env.ADSENSE_CLIENT || '';
 
+/**
+ * Cloudflare Web Analytics beacon token (public, from the Cloudflare dashboard). When set, every
+ * page (app + content) loads Cloudflare's cookieless beacon in <head>; it counts page views and
+ * measures load speed / Core Web Vitals without cookies or device storage. Set the
+ * CF_BEACON_TOKEN env var to '' at build time to leave it out (the iOS/Android build does).
+ * Disclosed on the privacy pages; see docs/analytics.md.
+ */
+export const CF_BEACON_TOKEN = process.env.CF_BEACON_TOKEN ?? 'edac0b0609444360b0ef1180980d92f9';
+
 export const GITHUB_URL = 'https://github.com/webmaxru/nordlys-i-natt';
 export const GITHUB_ISSUES_URL = `${GITHUB_URL}/issues`;
 

@@ -40,6 +40,7 @@ async function mock(
   opts: { email: boolean; onEmail?: (body: unknown) => number } = { email: true },
 ) {
   await page.route('https://agentprose.cloud/**', (r) => r.abort());
+  await page.route('https://static.cloudflareinsights.com/**', (r) => r.abort());
   await page.route('**/api/forecast**', (r) => r.fulfill({ path: forecastFixture }));
   await page.route('**/api/noaa/ovation/grid**', (r) =>
     r.fulfill({ json: { forecastTime: new Date().toISOString(), points: [] } }),
