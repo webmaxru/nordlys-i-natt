@@ -13,7 +13,7 @@ Nordlys i natt? is built to collect as little data about you as possible. This p
 - No sign-in and no user accounts.
 - We use no cookies and no cross-site tracking.
 - Your location is used to calculate the forecast and is not stored on the server – unless you turn on aurora alerts yourself.
-- Visits are counted in aggregate, without cookies: on our own server and with Cloudflare Web Analytics.
+- Visits are counted in aggregate, without cookies: on our own server, with Cloudflare Web Analytics and with PostHog (EU).
 - No ads are shown today. If we introduce ads from Google, you will be asked for consent first where the law requires it (see below).
 
 ## What is processed, and why
@@ -38,7 +38,7 @@ We only use this to send aurora alerts, never share it and never use it for adve
 
 ### Visit statistics
 
-The server counts page views (which page was opened) and which verdicts were given, with a coarse latitude rounded to whole degrees (about 111 km). This is sent to Microsoft Azure Application Insights. On the website, a small script from Cloudflare Web Analytics also counts page views and measures how fast pages load (page address, referring site, browser type, country and load times). We use no cookies for statistics, nothing is stored on your device for it, and we do not store full IP addresses in the statistics. Legal basis: legitimate interest in running and improving the service.
+The server counts page views (which page was opened) and which verdicts were given, with a coarse latitude rounded to whole degrees (about 111 km). This is sent to Microsoft Azure Application Insights. On the website, a small script from Cloudflare Web Analytics also counts page views and measures how fast pages load (page address, referring site, browser type, country and load times). We also use PostHog (hosted in the EU, reached via our own yes.salnikov.no address) in its cookieless mode to count page views, a few anonymous product events (for example that a forecast was shared or a language was changed) and technical errors. PostHog is configured without autocapture and without session recording, and place parameters in links (latitude, longitude and place name) are removed before anything is sent. We use no cookies for statistics, nothing is stored on your device for it, and we do not store full IP addresses in the statistics. Legal basis: legitimate interest in running and improving the service.
 
 ### Server logs
 
@@ -52,6 +52,7 @@ Some features fetch data directly from public sources. These sources see your IP
 - **Microsoft Azure** (Norway East) – hosting and storage.
 - **agentprose.cloud** – a small script on every page that makes the content readable and usable for AI assistants and browser agents (WebMCP). It sets no cookies and does not track you across sites. According to the provider, it records only anonymous usage statistics with a random ID per page view and does not store IP addresses.
 - **Cloudflare Web Analytics** (static.cloudflareinsights.com) – privacy-friendly visit statistics on the website (not in the app). According to Cloudflare, it uses no cookies or other storage on your device and does not fingerprint visitors by IP address or browser.
+- **PostHog** (EU hosting, via yes.salnikov.no) – cookieless visit and product statistics and error reports, as described under *Visit statistics*. It sets no cookies, stores nothing on your device, does not record sessions and does not track you across sites; visitors are counted with a daily-rotating anonymous hash on PostHog's servers.
 
 ## Ads and Google cookies
 

@@ -13,7 +13,7 @@ Nordlys i natt? er laget for å samle så lite data om deg som mulig. Her forkla
 - Ingen innlogging og ingen brukerkontoer.
 - Vi bruker ikke informasjonskapsler (cookies) og ingen sporing på tvers av nettsteder.
 - Posisjonen din brukes til å beregne varselet og lagres ikke på serveren – med mindre du selv slår på nordlysvarsler.
-- Besøk telles samlet, uten informasjonskapsler: på vår egen server og med Cloudflare Web Analytics.
+- Besøk telles samlet, uten informasjonskapsler: på vår egen server, med Cloudflare Web Analytics og med PostHog (EU).
 - Det vises ingen annonser i dag. Hvis vi tar inn annonser fra Google, blir du spurt om samtykke først der loven krever det (se under).
 
 ## Hva som behandles, og hvorfor
@@ -38,7 +38,7 @@ Vi bruker opplysningene bare til å sende nordlysvarsler, deler dem ikke med and
 
 ### Besøksstatistikk
 
-Serveren teller sidevisninger (hvilken side som ble åpnet) og hvilke svar som ble gitt, med en grov breddegrad avrundet til hele grader (omtrent 111 km). Dette sendes til Microsoft Azure Application Insights. På nettstedet teller i tillegg et lite skript fra Cloudflare Web Analytics sidevisninger og måler hvor raskt sidene lastes (sideadresse, henvisende nettsted, nettlesertype, land og lastetider). Vi bruker ingen informasjonskapsler til statistikk, ingenting lagres på enheten din for dette, og vi lagrer ikke full IP-adresse i statistikken. Grunnlag: berettiget interesse i å drifte og forbedre tjenesten.
+Serveren teller sidevisninger (hvilken side som ble åpnet) og hvilke svar som ble gitt, med en grov breddegrad avrundet til hele grader (omtrent 111 km). Dette sendes til Microsoft Azure Application Insights. På nettstedet teller i tillegg et lite skript fra Cloudflare Web Analytics sidevisninger og måler hvor raskt sidene lastes (sideadresse, henvisende nettsted, nettlesertype, land og lastetider). Vi bruker også PostHog (driftet i EU, nådd via vår egen adresse yes.salnikov.no) i modus uten informasjonskapsler til å telle sidevisninger, noen få anonyme produkthendelser (for eksempel at et varsel ble delt eller språk ble byttet) og tekniske feil. PostHog er satt opp uten automatisk klikkfangst («autocapture») og uten sesjonsopptak, og stedsparametere i lenker (breddegrad, lengdegrad og stedsnavn) fjernes før noe sendes. Vi bruker ingen informasjonskapsler til statistikk, ingenting lagres på enheten din for dette, og vi lagrer ikke full IP-adresse i statistikken. Grunnlag: berettiget interesse i å drifte og forbedre tjenesten.
 
 ### Serverlogger
 
@@ -52,6 +52,7 @@ Noen funksjoner henter data direkte fra offentlige kilder. Da ser disse kildene 
 - **Microsoft Azure** (Norge øst) – drift av nettstedet og lagring.
 - **agentprose.cloud** – et lite skript på alle sider som gjør innholdet lesbart og brukbart for KI-assistenter og nettleseragenter (WebMCP). Det setter ingen informasjonskapsler og sporer deg ikke på tvers av nettsteder. Ifølge leverandøren registreres bare anonym bruksstatistikk med en tilfeldig ID per sidevisning, og IP-adresser lagres ikke.
 - **Cloudflare Web Analytics** (static.cloudflareinsights.com) – personvernvennlig besøksstatistikk på nettstedet (ikke i appen). Ifølge Cloudflare brukes ingen informasjonskapsler eller annen lagring på enheten din, og besøkende identifiseres ikke ved hjelp av IP-adresse eller nettleser («fingeravtrykk»).
+- **PostHog** (drift i EU, via yes.salnikov.no) – besøks- og produktstatistikk og feilrapporter uten informasjonskapsler, som beskrevet under *Besøksstatistikk*. Det setter ingen informasjonskapsler, lagrer ingenting på enheten din, tar ikke opp sesjoner og sporer deg ikke på tvers av nettsteder; besøkende telles med en anonym hash som roteres daglig på PostHogs servere.
 
 ## Annonser og informasjonskapsler fra Google
 

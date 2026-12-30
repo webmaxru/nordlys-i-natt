@@ -18,11 +18,19 @@ nothing is stored on or read from the user's device for analytics, and the ePriv
   full client IP by default; locations are coarsened to a ~111 km `latBand`.
 - Connection string: server runtime `APPLICATIONINSIGHTS_CONNECTION_STRING` (Bicep secret, see
   [deployment.md](./deployment.md)). Locally it's a no-op when unset.
-- **PostHog (browser, cookieless):** `apps/web/src/lib/posthog.ts` sends product events, errors
-  and logs with `cookieless_mode: 'always'` — no cookies, no localStorage/sessionStorage; visitors
-  are counted with a daily-salted hash on PostHog's servers. Needs cookieless tracking enabled in
-  the PostHog project settings (otherwise events are dropped) and the `VITE_POSTHOG_KEY` build
-  variable (see `.github/workflows/deploy.yml`).
+- **PostHog (browser, cookieless):** `apps/web/src/lib/posthog.ts` sends page views
+  (`defaults: '2025-05-24'` + `capture_pageview: 'history_change'`, so SPA navigations count),
+  product events, errors and logs with `cookieless_mode: 'always'`, `autocapture: false` and
+  session recording disabled — no cookies, no localStorage/sessionStorage; visitors are counted
+  with a daily-salted hash on PostHog's servers. A `before_send` scrubber removes
+  `?lat=&lon=&name=` place parameters from every event. The generated guide/privacy pages have
+  no app bundle, so `headTags()` in `apps/web/scripts/content/build.mjs` inlines the same
+  cookieless snippet there when the build carries `VITE_POSTHOG_KEY`/`VITE_POSTHOG_HOST`
+  (the SPA shell opts out — it initialises the bundled SDK). `ui_host` is
+  `https://eu.posthog.com`; `api_host` is the `yes.salnikov.no` proxy. Needs cookieless tracking
+  enabled in the PostHog project settings (otherwise events are dropped) and the
+  `VITE_POSTHOG_KEY` build variable (see `.github/workflows/deploy.yml`). Disclosed on the
+  privacy pages (`/personvern/`, `/en/privacy/`).
 - **Cloudflare Web Analytics (browser, cookieless):** Cloudflare's beacon
   (`static.cloudflareinsights.com/beacon.min.js`, token `CF_BEACON_TOKEN` in
   `apps/web/scripts/content/site.mjs`) is in the `<head>` of every website page: the app shell and
