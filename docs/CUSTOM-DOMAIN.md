@@ -1,8 +1,9 @@
 # Custom domain: moving to nordlys.salnikov.no
 
 The app runs on **Azure Container Apps** (one container serves the web app, the guides and the
-API). Today it answers on `nordlys.isainative.dev`; the new home is **`nordlys.salnikov.no`**,
-whose DNS lives in **Cloudflare**. This page is the complete checklist.
+API). Its home is **`nordlys.salnikov.no`** (DNS in **Cloudflare**); the original host
+`nordlys.isainative.dev` stays bound and 301-redirects page requests to it. This page is the
+complete checklist that was used for the move.
 
 What is already done in the repo:
 
@@ -58,6 +59,15 @@ moving parts for no real gain on a site this size, so the recommendation is grey
   `CANONICAL_HOST=nordlys.salnikov.no`, `LEGACY_HOSTS=nordlys.isainative.dev`.
 - The old host 301s page requests to the new one; `/api/*` and the PWA files are not redirected.
 - Remaining: Search Console (step 7).
+
+**Re-verified 30 Dec 2026:** CNAME + `asuid.nordlys` TXT resolve correctly via 1.1.1.1/8.8.8.8;
+Azure shows `nordlys.salnikov.no` bound `SniEnabled` to managed cert
+`mc-nordlys-cae-ee-nordlys-salnikov-7580` (state `Succeeded`, GeoTrust TLS RSA CA G1, valid to
+20 Apr 2027); the app has `CANONICAL_HOST=nordlys.salnikov.no`, `LEGACY_HOSTS=nordlys.isainative.dev`.
+Live checks: `https://nordlys.salnikov.no/`, `/artikler/`, `/api/health` → 200;
+`http://nordlys.salnikov.no/` → 301 to HTTPS; `https://nordlys.isainative.dev/artikler/` → 301 to
+`https://nordlys.salnikov.no/artikler/`; canonical, `og:url`, `robots.txt` and `sitemap.xml` all use
+`https://nordlys.salnikov.no`.
 
 ## Step by step
 

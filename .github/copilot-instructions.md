@@ -3,7 +3,8 @@
 Aurora go/no-go for Norway. Tells a user whether they can see the northern lights **tonight,
 from their location**, by combining aurora strength (NOAA SWPC), cloud cover (MET Norway), and
 darkness (computed sun elevation). React PWA + Node/Fastify, deployed to Azure Container Apps.
-**Live: https://nordlys.isainative.dev**
+**Live: https://nordlys.salnikov.no** (old host `nordlys.isainative.dev` 301-redirects; see
+[docs/CUSTOM-DOMAIN.md](../docs/CUSTOM-DOMAIN.md))
 
 ## Stack & layout
 

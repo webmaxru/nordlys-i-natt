@@ -91,7 +91,8 @@ merged into the generated SW via `workbox.importScripts`. Icons + `og-image.png`
 
 `index.html` carries full SEO + Open Graph + Twitter Card meta + JSON-LD, and a generated
 `public/og-image.png` (1200×630). The canonical / `og:url` / `og:image` point to the live domain
-**`https://nordlys.isainative.dev`**.
+**`https://nordlys.salnikov.no`** (one setting: `SITE_URL` in `scripts/content/site.mjs`; see
+[CUSTOM-DOMAIN.md](./CUSTOM-DOMAIN.md)).
 
 ## Analytics
 
