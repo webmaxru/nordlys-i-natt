@@ -36,6 +36,16 @@ export const ADSENSE_CLIENT = process.env.ADSENSE_CLIENT || '';
  */
 export const CF_BEACON_TOKEN = process.env.CF_BEACON_TOKEN ?? 'edac0b0609444360b0ef1180980d92f9';
 
+/**
+ * PostHog (EU, cookieless) for the generated content pages. The app shell gets
+ * PostHog from the bundled SDK (src/lib/posthog.ts); the static guide/privacy
+ * pages have no bundle, so headTags() in build.mjs inlines the snippet when
+ * the build carries the same VITE_POSTHOG_KEY / VITE_POSTHOG_HOST values the
+ * Docker build passes to Vite. Empty key = no snippet (local/native builds).
+ */
+export const POSTHOG_KEY = process.env.VITE_POSTHOG_KEY || '';
+export const POSTHOG_HOST = (process.env.VITE_POSTHOG_HOST || '').replace(/\/+$/, '');
+
 export const GITHUB_URL = 'https://github.com/webmaxru/nordlys-i-natt';
 export const GITHUB_ISSUES_URL = `${GITHUB_URL}/issues`;
 

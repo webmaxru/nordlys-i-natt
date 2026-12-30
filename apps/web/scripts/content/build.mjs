@@ -22,6 +22,8 @@ import {
   CONTACT_EMAIL,
   ADSENSE_CLIENT,
   CF_BEACON_TOKEN,
+  POSTHOG_KEY,
+  POSTHOG_HOST,
   ARTICLE_ORDER,
   LANGS,
   ROUTES,
@@ -43,9 +45,61 @@ export const EXTRA_HEAD = [
   '<script src="https://agentprose.cloud/v/0/agentprose.min.js" data-key="pk_WEUJLvFOv75ICLN_" defer></script>',
 ];
 
+
+/**
+ * Cookieless PostHog snippet for generated pages (guides, privacy, ...), which
+ * have no app bundle. Mirrors src/lib/posthog.ts: EU project via the
+ * yes.salnikov.no proxy, no autocapture, no session recording, and
+ * ?lat=&lon=&name= scrubbed from every event before it is sent.
+ * The SPA shell must NOT get this tag (it initialises the bundled SDK), so
+ * vite.config.ts calls headTags({ includePosthog: false }).
+ */
+export function posthogSnippet() {
+  if (!POSTHOG_KEY || !POSTHOG_HOST) return null;
+  if (!/^phc_[A-Za-z0-9]+$/.test(POSTHOG_KEY)) {
+    throw new Error('VITE_POSTHOG_KEY must be a public phc_ project token');
+  }
+  if (!/^https:\/\/[A-Za-z0-9.-]+(?::\d+)?$/.test(POSTHOG_HOST)) {
+    throw new Error(`VITE_POSTHOG_HOST must be an https origin, got "${POSTHOG_HOST}"`);
+  }
+  const config = [
+    `api_host:${JSON.stringify(POSTHOG_HOST)}`,
+    `ui_host:'https://eu.posthog.com'`,
+    `defaults:'2025-05-24'`,
+    `capture_pageview:'history_change'`,
+    `capture_pageleave:true`,
+    `autocapture:false`,
+    `disable_session_recording:true`,
+    `mask_all_text:true`,
+    `mask_all_element_attributes:true`,
+    `cookieless_mode:'always'`,
+    // Scrub place parameters from URL properties; redact them anywhere else.
+    `before_send:function(e){if(!e)return null;var p=e.properties||{};` +
+      `['lat','lon','name','latitude','longitude'].forEach(function(k){delete p[k]});` +
+      `Object.keys(p).forEach(function(k){var v=p[k];if(typeof v!=='string')return;` +
+      `if(k==='$current_url'||k.slice(-8)==='referrer'){try{var u=new URL(v);` +
+      `['lat','lon','name','latitude','longitude'].forEach(function(q){u.searchParams.delete(q)});` +
+      `p[k]=u.toString();return}catch(_){}}` +
+      `p[k]=v.replace(/([?&](?:lat|lon|name|latitude|longitude)=)[^&#\s"'<>]*/gi,'$1[redacted]')});` +
+      `return e}`,
+  ].join(',');
+  return (
+    `<script>!function(){var p=window.posthog=window.posthog||[];p._i=p._i||[];` +
+    `p.init=function(k,c,n){p._i.push([k,c,n])};p.__SV=1;` +
+    `var s=document.createElement('script');s.async=true;` +
+    `s.src=${JSON.stringify(POSTHOG_HOST + '/static/array.js')};` +
+    `document.head.appendChild(s);` +
+    `p.init(${JSON.stringify(POSTHOG_KEY)},{${config}})}()</script>`
+  );
+}
+
 /** Tags for <head> that depend on site settings (Cloudflare Web Analytics, AdSense when configured). */
-export function headTags({ includeExtra = true } = {}) {
+export function headTags({ includeExtra = true, includePosthog = true } = {}) {
   const tags = includeExtra ? [...EXTRA_HEAD] : [];
+  if (includePosthog) {
+    const snippet = posthogSnippet();
+    if (snippet) tags.push(snippet);
+  }
   if (CF_BEACON_TOKEN) {
     if (!/^[0-9a-f]{32}$/.test(CF_BEACON_TOKEN)) {
       throw new Error(`CF_BEACON_TOKEN must be 32 hex characters, got "${CF_BEACON_TOKEN}"`);

@@ -146,7 +146,7 @@
     "retention": "Lagring",
     "retentionBody": "Du kan skru av varsler når som helst, da slettes abonnementet ditt.",
     "analyticsHeading": "Statistikk",
-    "analyticsBody": "Vi teller besøk samlet på vår egen server — uten informasjonskapsler og uten å spore deg på tvers av nettsteder — så det finnes ingen samtykkebanner å klikke på.",
+    "analyticsBody": "Vi teller besøk samlet på vår egen server og med Cloudflare Web Analytics og PostHog (EU) uten informasjonskapsler — uten sesjonsopptak eller sporing på tvers av nettsteder — så det finnes ingen samtykkebanner å klikke på. Stedsparametere i lenker fjernes før statistikk sendes.",
     "back": "Tilbake",
     "fullPolicy": "Les hele personvernerklæringen"
   },

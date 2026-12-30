@@ -146,7 +146,7 @@
     "retention": "Retention",
     "retentionBody": "You can turn off alerts at any time, which deletes your subscription.",
     "analyticsHeading": "Analytics",
-    "analyticsBody": "We count visits on our own server in aggregate — without cookies and without tracking you across sites — so there is no consent banner to click.",
+    "analyticsBody": "We count visits in aggregate on our own server and with cookieless Cloudflare Web Analytics and PostHog (EU) — without cookies, session recording or tracking you across sites — so there is no consent banner to click. Place parameters in links are removed before statistics are sent.",
     "back": "Back",
     "fullPolicy": "Read the full privacy policy"
   },
