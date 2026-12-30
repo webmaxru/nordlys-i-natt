@@ -88,32 +88,35 @@ az containerapp job update  -n nordlys-job-eeyobitljk4fq -g $RG --image "${Image
 
 ## Custom domain & TLS (live)
 
-Live at **https://nordlys.isainative.dev** with an Azure **managed certificate** (auto-renews).
-The DNS provider is Cloudflare; the setup that was used:
+Live at **https://nordlys.salnikov.no** with an Azure **managed certificate** (auto-renews). The
+previous host **nordlys.isainative.dev** stays bound (its own managed cert) and 301-redirects page
+requests to the new host (`CANONICAL_HOST` + `LEGACY_HOSTS`). Both zones are on Cloudflare. Full
+checklist, DNS values and verification: [CUSTOM-DOMAIN.md](./CUSTOM-DOMAIN.md). The setup:
 
 1. In Cloudflare DNS for the zone, add two records:
    - **CNAME** `nordlys` → the Container App default FQDN, **DNS only (grey cloud)** — Azure must
-     reach the real origin to validate ownership and issue the cert; Cloudflare's proxy would
+     reach the real origin to validate ownership and issue/renew the cert; Cloudflare's proxy would
      intercept and present its own certificate.
    - **TXT** `asuid.nordlys` → the app's `customDomainVerificationId`
      (`az containerapp show -n <app> -g <rg> --query properties.customDomainVerificationId -o tsv`).
-2. Bind the hostname + a managed cert:
+2. Bind the hostname + a managed cert (or run the **Custom domain** workflow with `mode=bind`):
    ```bash
-   az containerapp hostname add  -n <app> -g <rg> --hostname nordlys.isainative.dev
-   az containerapp hostname bind -n <app> -g <rg> --hostname nordlys.isainative.dev \
+   az containerapp hostname add  -n <app> -g <rg> --hostname nordlys.salnikov.no
+   az containerapp hostname bind -n <app> -g <rg> --hostname nordlys.salnikov.no \
      --environment <env> --validation-method CNAME
    ```
-3. The SEO `canonical` / `og:url` / `og:image` / `sitemap.xml` already point to this domain.
+3. The SEO `canonical` / `og:url` / `og:image` / `sitemap.xml` / `robots.txt` use `SITE_URL`
+   (`apps/web/scripts/content/site.mjs`, default `https://nordlys.salnikov.no`).
 
-> **Redeploy gotcha:** a resource-group Bicep deploy **resets `ingress.customDomains`** and drops this
-> binding — the custom host goes TLS-down (the default `*.azurecontainerapps.io` FQDN stays up). The
-> managed certificate survives at the **environment** level, so `deploy.yml`'s **Re-bind custom domain**
-> step (gated on the `CUSTOM_DOMAIN` var) looks the cert up by subject and restores the binding on every
-> run. To restore manually:
+> **Redeploy gotcha:** a resource-group Bicep deploy **resets `ingress.customDomains`** and drops these
+> bindings — the custom hosts go TLS-down (the default `*.azurecontainerapps.io` FQDN stays up). The
+> managed certificates survive at the **environment** level, so `deploy.yml`'s **Re-bind custom domains**
+> step (gated on the `CUSTOM_DOMAIN` var, currently `nordlys.salnikov.no,nordlys.isainative.dev`) looks
+> each cert up by subject and restores the binding on every run. To restore manually:
 > ```bash
 > cert=$(az containerapp env certificate list -n <env> -g <rg> --managed-certificates-only \
->   --query "[?properties.subjectName=='nordlys.isainative.dev'].id | [0]" -o tsv)
-> az containerapp hostname bind -n <app> -g <rg> --hostname nordlys.isainative.dev \
+>   --query "[?properties.subjectName=='nordlys.salnikov.no'].id | [0]" -o tsv)
+> az containerapp hostname bind -n <app> -g <rg> --hostname nordlys.salnikov.no \
 >   --environment <env> --certificate "$cert"
 > ```
 
