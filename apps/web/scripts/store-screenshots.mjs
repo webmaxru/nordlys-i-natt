@@ -60,6 +60,8 @@ for (const device of DEVICES.filter((d) => !ONLY || d.dir === ONLY)) {
     );
     // The AI-agent snippet is irrelevant to screenshots and keeps the network busy.
     await context.route('https://agentprose.cloud/**', (r) => r.abort());
+    // Screenshot runs hit the live site: don't count them as visits in Cloudflare Web Analytics.
+    await context.route('https://static.cloudflareinsights.com/**', (r) => r.abort());
     const page = await context.newPage();
     let n = 0;
     for (const scene of SCENES) {

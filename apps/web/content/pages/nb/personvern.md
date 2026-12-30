@@ -2,7 +2,7 @@
 key: privacy
 title: "Personvern og informasjonskapsler"
 description: "Hvilke opplysninger Nordlys i natt? behandler, hvorfor, hvor lenge de lagres, hvilke tredjeparter som er involvert, og hvordan annonser og samtykke håndteres."
-updated: 2026-10-20
+updated: 2026-12-30
 ---
 Nordlys i natt? er laget for å samle så lite data om deg som mulig. Her forklarer vi hva som behandles når du bruker nettstedet, hvorfor, og hvilke valg du har.
 
@@ -13,7 +13,7 @@ Nordlys i natt? er laget for å samle så lite data om deg som mulig. Her forkla
 - Ingen innlogging og ingen brukerkontoer.
 - Vi bruker ikke informasjonskapsler (cookies) og ingen sporing på tvers av nettsteder.
 - Posisjonen din brukes til å beregne varselet og lagres ikke på serveren – med mindre du selv slår på nordlysvarsler.
-- Besøk telles samlet på vår egen server, uten informasjonskapsler.
+- Besøk telles samlet, uten informasjonskapsler: på vår egen server og med Cloudflare Web Analytics.
 - Det vises ingen annonser i dag. Hvis vi tar inn annonser fra Google, blir du spurt om samtykke først der loven krever det (se under).
 
 ## Hva som behandles, og hvorfor
@@ -38,7 +38,7 @@ Vi bruker opplysningene bare til å sende nordlysvarsler, deler dem ikke med and
 
 ### Besøksstatistikk
 
-Serveren teller sidevisninger (hvilken side som ble åpnet) og hvilke svar som ble gitt, med en grov breddegrad avrundet til hele grader (omtrent 111 km). Dette sendes til Microsoft Azure Application Insights. Vi bruker ingen informasjonskapsler eller klientskript til statistikk, og vi lagrer ikke full IP-adresse i statistikken. Grunnlag: berettiget interesse i å drifte og forbedre tjenesten.
+Serveren teller sidevisninger (hvilken side som ble åpnet) og hvilke svar som ble gitt, med en grov breddegrad avrundet til hele grader (omtrent 111 km). Dette sendes til Microsoft Azure Application Insights. På nettstedet teller i tillegg et lite skript fra Cloudflare Web Analytics sidevisninger og måler hvor raskt sidene lastes (sideadresse, henvisende nettsted, nettlesertype, land og lastetider). Vi bruker ingen informasjonskapsler til statistikk, ingenting lagres på enheten din for dette, og vi lagrer ikke full IP-adresse i statistikken. Grunnlag: berettiget interesse i å drifte og forbedre tjenesten.
 
 ### Serverlogger
 
@@ -51,6 +51,7 @@ Noen funksjoner henter data direkte fra offentlige kilder. Da ser disse kildene 
 - **Kartverket** – stedsnavnsøk (ws.geonorge.no) og kartfliser (cache.kartverket.no).
 - **Microsoft Azure** (Norge øst) – drift av nettstedet og lagring.
 - **agentprose.cloud** – et lite skript på alle sider som gjør innholdet lesbart og brukbart for KI-assistenter og nettleseragenter (WebMCP). Det setter ingen informasjonskapsler og sporer deg ikke på tvers av nettsteder. Ifølge leverandøren registreres bare anonym bruksstatistikk med en tilfeldig ID per sidevisning, og IP-adresser lagres ikke.
+- **Cloudflare Web Analytics** (static.cloudflareinsights.com) – personvernvennlig besøksstatistikk på nettstedet (ikke i appen). Ifølge Cloudflare brukes ingen informasjonskapsler eller annen lagring på enheten din, og besøkende identifiseres ikke ved hjelp av IP-adresse eller nettleser («fingeravtrykk»).
 
 ## Annonser og informasjonskapsler fra Google
 

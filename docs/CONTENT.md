@@ -89,6 +89,24 @@ Each guide: `Article` (headline, dates, editor, publisher, citations), `Breadcru
 | `EDITOR` | Name + profile link in bylines and `Article.editor` |
 | `CONTACT_EMAIL` | Shown on the contact page when set (empty = GitHub + LinkedIn only) |
 | `ADSENSE_CLIENT` | Empty = no ads. See [ADSENSE-READINESS.md](./ADSENSE-READINESS.md) |
+| `CF_BEACON_TOKEN` | Cloudflare Web Analytics beacon token (public); `''` = no beacon. The native build sets it to `''` |
+
+## Third-party script: Cloudflare Web Analytics
+
+`headTags()` in `build.mjs` adds Cloudflare's cookieless analytics beacon to every page's `<head>`:
+the app's `index.html` (via the Vite plugin) and all generated pages. It's left out of the iOS/Android
+bundle (`apps/mobile/scripts/build-web.mjs` sets `CF_BEACON_TOKEN=''`):
+
+```html
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "edac0b0609444360b0ef1180980d92f9"}'></script>
+```
+
+The site's DNS record is grey-cloud (not proxied), so Cloudflare can't inject the beacon
+automatically, which is why this JS snippet is needed. If a CSP is ever added, allow
+`https://static.cloudflareinsights.com` in `script-src` and `https://cloudflareinsights.com` in
+`connect-src`. Every Playwright suite stubs or blocks the beacon, so test runs aren't counted, and
+`content.spec.ts` asserts the tag is present exactly once in every page's `<head>`. The store-screenshot
+script blocks it too. It is disclosed on the privacy pages; see [analytics.md](./analytics.md).
 
 ## Third-party script: agentprose
 

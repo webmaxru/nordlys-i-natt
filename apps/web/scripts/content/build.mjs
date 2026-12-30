@@ -21,6 +21,7 @@ import {
   EDITOR,
   CONTACT_EMAIL,
   ADSENSE_CLIENT,
+  CF_BEACON_TOKEN,
   ARTICLE_ORDER,
   LANGS,
   ROUTES,
@@ -42,9 +43,17 @@ export const EXTRA_HEAD = [
   '<script src="https://agentprose.cloud/v/0/agentprose.min.js" data-key="pk_WEUJLvFOv75ICLN_" defer></script>',
 ];
 
-/** Tags for <head> that depend on site settings (AdSense, when configured). */
+/** Tags for <head> that depend on site settings (Cloudflare Web Analytics, AdSense when configured). */
 export function headTags({ includeExtra = true } = {}) {
   const tags = includeExtra ? [...EXTRA_HEAD] : [];
+  if (CF_BEACON_TOKEN) {
+    if (!/^[0-9a-f]{32}$/.test(CF_BEACON_TOKEN)) {
+      throw new Error(`CF_BEACON_TOKEN must be 32 hex characters, got "${CF_BEACON_TOKEN}"`);
+    }
+    tags.push(
+      `<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "${CF_BEACON_TOKEN}"}'></script>`,
+    );
+  }
   if (ADSENSE_CLIENT) {
     if (!/^ca-pub-\d{10,20}$/.test(ADSENSE_CLIENT)) {
       throw new Error(
